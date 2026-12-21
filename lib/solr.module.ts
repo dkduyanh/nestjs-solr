@@ -1,4 +1,4 @@
-import { DynamicModule, Module, Provider } from '@nestjs/common';
+import { DynamicModule, Module, Provider, Type } from '@nestjs/common';
 import { SOLR_MODULE_OPTIONS } from './solr.constants';
 import { SolrService } from './solr.service';
 import {
@@ -38,33 +38,41 @@ export class SolrModule {
   private static createAsyncProviders(
     options: SolrModuleAsyncOptions,
   ): Provider[] {
-    if (options.useExisting || options.useFactory) {
-      return [this.createAsyncOptionsProvider(options)];
+    if (options.useFactory) {
+      return [
+        {
+          provide: SOLR_MODULE_OPTIONS,
+          useFactory: options.useFactory,
+          inject: options.inject || [],
+        },
+      ];
     }
-    return [
-      this.createAsyncOptionsProvider(options),
-      {
-        provide: options.useClass,
-        useClass: options.useClass,
-      },
-    ];
+    if (options.useExisting) {
+      return [this.createAsyncOptionsProvider(options.useExisting)];
+    }
+    if (options.useClass) {
+      return [
+        this.createAsyncOptionsProvider(options.useClass),
+        {
+          provide: options.useClass,
+          useClass: options.useClass,
+        },
+      ];
+    }
+    // Not reached: registerAsync() checks this first.
+    throw new Error(
+      'SolrModule.registerAsync() requires one of "useFactory", "useClass" or "useExisting".',
+    );
   }
 
   private static createAsyncOptionsProvider(
-    options: SolrModuleAsyncOptions,
+    optionsFactoryClass: Type<SolrOptionsFactory>,
   ): Provider {
-    if (options.useFactory) {
-      return {
-        provide: SOLR_MODULE_OPTIONS,
-        useFactory: options.useFactory,
-        inject: options.inject || [],
-      };
-    }
     return {
       provide: SOLR_MODULE_OPTIONS,
       useFactory: async (optionsFactory: SolrOptionsFactory) =>
         await optionsFactory.createSolrOptions(),
-      inject: [options.useExisting || options.useClass],
+      inject: [optionsFactoryClass],
     };
   }
 }
