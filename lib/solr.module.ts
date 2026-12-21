@@ -3,7 +3,7 @@ import { SOLR_MODULE_OPTIONS } from './solr.constants';
 import { SolrService } from './solr.service';
 import {
   SolrModuleAsyncOptions,
-  SolrModuleOptions,
+  SolrModuleRegisterOptions,
   SolrOptionsFactory,
 } from './interfaces/solr-module-options.interface';
 
@@ -12,9 +12,10 @@ import {
   exports: [SolrService],
 })
 export class SolrModule {
-  static register(options: SolrModuleOptions): DynamicModule {
+  static register(options: SolrModuleRegisterOptions): DynamicModule {
     return {
       module: SolrModule,
+      global: options?.isGlobal,
       providers: [{ provide: SOLR_MODULE_OPTIONS, useValue: options }],
     };
   }
@@ -30,6 +31,7 @@ export class SolrModule {
     }
     return {
       module: SolrModule,
+      global: options.isGlobal,
       imports: options.imports || [],
       providers: [...this.createAsyncProviders(options)],
     };

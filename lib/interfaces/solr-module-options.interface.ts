@@ -10,12 +10,25 @@ export type SolrModuleOptions = SolrClientParams & {
   }
 }
 
+export type SolrModuleRegisterOptions = SolrModuleOptions & {
+  /**
+   * If `true`, `SolrService` can be injected in every module,
+   * without importing `SolrModule` again. Default: `false`.
+   */
+  isGlobal?: boolean;
+}
+
 export interface SolrOptionsFactory {
   createSolrOptions(): Promise<SolrModuleOptions> | SolrModuleOptions;
 }
 
 export interface SolrModuleAsyncOptions
   extends Pick<ModuleMetadata, 'imports'> {
+  /**
+   * If `true`, `SolrService` can be injected in every module,
+   * without importing `SolrModule` again. Default: `false`.
+   */
+  isGlobal?: boolean;
   useExisting?: Type<SolrOptionsFactory>;
   useClass?: Type<SolrOptionsFactory>;
   useFactory?: (
