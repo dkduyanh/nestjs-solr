@@ -20,6 +20,14 @@ export class SolrModule {
   }
 
   static registerAsync(options: SolrModuleAsyncOptions): DynamicModule {
+    if (
+      !options ||
+      (!options.useFactory && !options.useClass && !options.useExisting)
+    ) {
+      throw new Error(
+        'SolrModule.registerAsync() requires one of "useFactory", "useClass" or "useExisting".',
+      );
+    }
     return {
       module: SolrModule,
       imports: options.imports || [],

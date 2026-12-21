@@ -7,13 +7,12 @@ import { SolrModuleOptions } from './interfaces';
 @Injectable()
 export class SolrService extends Client {
   constructor(
-    @Optional() @Inject(SOLR_MODULE_OPTIONS) options: SolrModuleOptions,
+    @Optional() @Inject(SOLR_MODULE_OPTIONS) options?: SolrModuleOptions,
   ) {
     super(options);
-    if(options.auth){
-      if(options.auth.basic){
-        this.basicAuth(options.auth.basic.username, options.auth.basic.password);
-      }
+    const basic = options?.auth?.basic;
+    if (basic) {
+      this.basicAuth(basic.username, basic.password);
     }
   }
 }
