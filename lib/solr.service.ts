@@ -1,7 +1,6 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { Client } from 'solr-client';
 import { SOLR_MODULE_OPTIONS } from './solr.constants';
-import { SolrClientParams } from 'solr-client/dist/lib/types';
 import { SolrModuleOptions } from './interfaces';
 
 @Injectable()
