@@ -4,7 +4,9 @@
   "description": "Solr client for Nestjs",
   "main": "dist/index.js",
   "scripts": {
-    "build": "nest build",
+    "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
+    "build": "npm run clean && tsc -p tsconfig.build.json",
+    "prepublishOnly": "npm run build",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
@@ -24,5 +26,13 @@
   "peerDependencies": {
     "@nestjs/common": "^9.0.0 || ^10.0.0 || ^11.0.0 || ^12.0.0",
     "solr-client": "^0.10.0-rc10"
+  },
+  "devDependencies": {
+    "@nestjs/common": "^11.2.14",
+    "@types/node": "^20.19.43",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.2",
+    "solr-client": "^0.10.0-rc10",
+    "typescript": "^5.9.3"
   }
 }
