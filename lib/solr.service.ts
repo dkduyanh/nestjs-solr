@@ -9,13 +9,38 @@ export class SolrService extends Client {
   constructor(
     @Optional() @Inject(SOLR_MODULE_OPTIONS) options?: SolrModuleOptions,
   ) {
-    super(options);
+    super(syncTlsOptions(options));
     const basic = options?.auth?.basic;
     if (basic) {
       verifyBasicAuthCredentials(basic);
       this.basicAuth(basic.username, basic.password);
     }
   }
+}
+
+/**
+ * solr-client uses two options for HTTPS, and they do different things:
+ * - `tls` decides if the connection is really encrypted.
+ * - `secure` only changes the URL scheme. createAddStream() also uses it.
+ * If only one of them is set, some requests (and Basic Auth credentials)
+ * are sent over plain HTTP. Keep both in sync, so setting either one always
+ * means a real TLS connection. An empty `tls: {}` uses Node.js defaults:
+ * the certificate and the hostname are verified.
+ *
+ * @param options The options passed to SolrModule. They are not changed.
+ * @returns The options with `secure` and `tls` in sync. A new object is
+ *   returned when something had to change.
+ */
+function syncTlsOptions(
+  options?: SolrModuleOptions,
+): SolrModuleOptions | undefined {
+  if (options?.secure && !options.tls) {
+    return { ...options, tls: {} };
+  }
+  if (options?.tls && !options.secure) {
+    return { ...options, secure: true };
+  }
+  return options;
 }
 
 /**
